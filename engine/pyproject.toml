@@ -1,0 +1,18 @@
+[project]
+name = "xiangqi-engine"
+version = "0.1.0"
+description = "Reine Spiel-Engine für Xiangqi (chinesisches Schach)"
+requires-python = ">=3.10"
+
+# Test-Abhängigkeiten: installierbar mit  pip install -e ".[dev]"
+[project.optional-dependencies]
+dev = ["pytest>=7.0"]
+
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+# setuptools findet das Package "xiangqi_engine" automatisch;
+# der Ordner tests/ hat bewusst kein __init__.py und wird nicht mitinstalliert.
+[tool.setuptools.packages.find]
+include = ["xiangqi_engine*"]
