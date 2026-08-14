@@ -10,6 +10,11 @@ class Color(Enum):
     BLACK = "black"
 
 
+def opponent(color: Color) -> Color:
+    """Gibt die jeweils andere Farbe zurück (spart überall ein if/else)."""
+    return Color.BLACK if color == Color.RED else Color.RED
+
+
 class PieceType(Enum):
     #Andere Sprachen schonmal zur sicherheit tranlation hier halten für später
     GENERAL = "general"    # 帥 / 將  – der "König", bleibt im Palast
@@ -27,6 +32,25 @@ class Piece:
     color: Color
 
 
+RIVER_UPPER_ROW = 4  # letzte Reihe der schwarzen Hälfte
+RIVER_LOWER_ROW = 5  # erste Reihe der roten Hälfte
+
+# Der Palast ist ein 3x3-Feld; die Spalten sind für beide Farben gleich,
+# die Reihen unterscheiden sich (Schwarz oben, Rot unten).
+PALACE_COL_RANGE = (3, 5)
+PALACE_ROW_RANGE = {
+    Color.BLACK: (0, 2),
+    Color.RED: (7, 9),
+}
+
+
+def is_in_palace(row: int, col: int, color: Color) -> bool:
+    """Liegt (row, col) im Palast der angegebenen Farbe?"""
+    min_row, max_row = PALACE_ROW_RANGE[color]
+    min_col, max_col = PALACE_COL_RANGE
+    return min_row <= row <= max_row and min_col <= col <= max_col
+
+
 class Board:
     ROWS = 10
     COLS = 9
@@ -41,6 +65,14 @@ class Board:
         board = cls()
         board._setup_pieces()
         return board
+
+    def copy(self) -> "Board":
+        """
+        Flache Kopie des Gitters.
+        """
+        new_board = Board()
+        new_board.grid = [row[:] for row in self.grid]
+        return new_board
 
     def _setup_pieces(self) -> None:
         back_rank = [
@@ -72,6 +104,14 @@ class Board:
     def piece_at(self, row: int, col: int) -> Optional[Piece]:
         return self.grid[row][col]
 
+    def pieces_of(self, color: Color):
+        """Iteriert über alle Felder einer Farbe: ergibt (row, col, piece)."""
+        for row in range(self.ROWS):
+            for col in range(self.COLS):
+                piece = self.grid[row][col]
+                if piece is not None and piece.color == color:
+                    yield row, col, piece
+
 
     _SYMBOLS = {
         PieceType.GENERAL: "G",
@@ -98,7 +138,7 @@ class Board:
                 cells.append(self._symbol(piece) if piece else ".")
             lines.append(f"{row:>2}  " + " ".join(cells))
             # Der Fluss liegt zwischen Reihe 4 und 5.
-            if row == 4:
+            if row == RIVER_UPPER_ROW:
                 lines.append("    " + "- " * self.COLS + " (Fluss / 楚河漢界)")
         return "\n".join(lines)
 
