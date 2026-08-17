@@ -216,3 +216,8 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Projekt-Management (lokal nur, nicht auf GitHub)
+CLAUDE.md
+xiangqi-roadmap.md
+xiangqi-arbeitsweise.md
