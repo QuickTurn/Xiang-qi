@@ -1,0 +1,6 @@
+# Backend-Abhängigkeiten (Phase 2)
+fastapi==0.115.6
+uvicorn[standard]==0.34.0   # ASGI-Server; [standard] bringt u.a. websockets & httptools mit
+# httpx wird von Starlettes TestClient für die pytest-Tests gebraucht.
+httpx==0.28.1
+pytest==8.3.4

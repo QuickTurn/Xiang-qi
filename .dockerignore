@@ -1,0 +1,9 @@
+# Gilt für den Backend-Build (Context = Repo-Wurzel).
+**/__pycache__
+**/*.pyc
+**/.pytest_cache
+**/.venv
+engine/*.egg-info
+frontend/node_modules
+frontend/dist
+.git

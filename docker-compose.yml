@@ -1,0 +1,32 @@
+# Lokale Entwicklungsumgebung: Backend + Frontend in einem Kommando.
+#
+# Starten:   docker compose up --build
+# Frontend:  http://localhost:5173
+# Backend:   http://localhost:8000  (Docs: http://localhost:8000/docs)
+#
+# Bewusst (noch) keine Datenbank: Spiele leben in Phase 2 im RAM des Backends
+# (siehe backend/app/store.py). Sobald Persistenz gebraucht wird, kommt hier ein
+# db-Service dazu — die Roadmap lässt das gezielt offen.
+
+services:
+  backend:
+    build:
+      # Context = Repo-Wurzel, damit das Dockerfile auch ../engine sieht.
+      context: .
+      dockerfile: backend/Dockerfile
+    ports:
+      - "8000:8000"
+    # --reload wäre für Live-Entwicklung praktisch, ist aber an gemountete
+    # Quellen gebunden; für einen sauberen, reproduzierbaren Start bewusst weg.
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        # Der Browser (auf dem Host) erreicht das Backend über den gemappten
+        # Host-Port 8000 — deshalb localhost, nicht der Service-Name.
+        VITE_API_URL: http://localhost:8000
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
